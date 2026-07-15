@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naldo Motos - Sistema Online Supabase</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+/* --- ESTILOS GERAIS DE DESIGN --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f0f2f5;
+    padding-bottom: 50px;
+}
+
+.topo {
+    background: #1e293b;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+}
+
+.topo h1 {
+    font-size: 24px;
+    margin-bottom: 12px;
+    font-weight: bold;
+    color: #f8fafc;
+}
+
+.menu-navegacao {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.btn-menu {
+    background: #334155;
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    transition: all 0.2s ease;
+}
+
+.btn-menu:hover {
+    background: #475569;
+}
+
+.btn-menu.ativo {
+    background: #2563eb;
+    box-shadow: 0 0 8px rgba(37, 99, 235, 0.5);
+}
+
+.tela {
+    display: none;
+    padding: 20px;
+}
+
+.tela.ativa {
+    display: block;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+}
+
+h2 {
+    margin-bottom: 15px;
+    color: #1e293b;
+    font-size: 20px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    font-size: 14px;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #ffffff;
+}
+
+button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.2s;
+}
+
+.salvar { background: #2563eb; color: white; }
+.salvar:hover { background: #1d4ed8; }
+.editar { background: #f59e0b; color: white; }
+.excluir { background: #dc2626; color: white; }
+.whats { background: #16a34a; color: white; }
+.btn-relatorio { background: #7c3aed; color: white; }
+
+.cliente {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 18px;
+    border-radius: 8px;
+    margin-top: 12px;
+}
+
+.info {
+    margin-bottom: 12px;
+    line-height: 1.6;
+    color: #334155;
+}
+
+.card-servico {
+    background: #f1f5f9;
+    padding: 10px;
+    margin-top: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 6px;
+    border-left: 4px solid #64748b;
+}
+
+.btn-del {
+    background: #dc2626;
+    color: white;
+    width: auto;
+    padding: 4px 8px;
+    font-size: 11px;
+}
+
+.total {
+    font-size: 22px;
+    font-weight: bold;
+    color: #16a34a;
+    text-align: center;
+    margin-top: 15px;
+    background: #f0fdf4;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #bbf7d0;
+}
+
+.lista-base {
+    margin-top: 15px;
+    border-top: 2px dashed #cbd5e1;
+    padding-top: 12px;
+}
+
+.lista-itens-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.item-base-click {
+    background: #e0f2fe;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    border-left: 4px solid #0284c7;
+    font-weight: bold;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.item-base-click:hover { background: #bae6fd; }
+
+.busca-container {
+    position: relative;
+    background: #eff6ff;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px dashed #0284c7;
+    margin-bottom: 15px;
+}
+
+.lista-sugestoes {
+    position: absolute;
+    width: 100%;
+    background: white;
+    border: 1px solid #cbd5e1;
+    max-height: 180px;
+    overflow-y: auto;
+    z-index: 100;
+    border-radius: 6px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    left: 0;
+    margin-top: 5px;
+}
+
+.lista-sugestoes div {
+    padding: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+}
+
+.lista-sugestoes div:hover { background: #f1f5f9; }
+
+.aviso-km {
+    font-size: 12px;
+    color: #0284c7;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.insercao-manual-box {
+    position: relative;
+    background: #fdf2f8;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px dashed #db2777;
+    margin-top: 15px;
+}
+
+.grid-manual {
+    display: flex;
+    gap: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="topo">
+    <h1>🏍️ Naldo Motos - Oficina Online</h1>
+    <div class="menu-navegacao">
+        <button class="btn-menu ativo" onclick="irParaTela('cadastro-os-tela')">🔧 Nova OS</button>
+        <button class="btn-menu" onclick="irParaTela('clientes-tela')">👥 Clientes</button>
+        <button class="btn-menu" onclick="irParaTela('agendamento-tela')">📅 Agendar</button>
+        <button class="btn-menu" onclick="irParaTela('fila-agendamento-tela')">⏳ Fila de Agendados</button>
+        <button class="btn-menu" onclick="irParaTela('config-produtos-tela')">⚙️ Itens Base</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <div id="cadastro-os-tela" class="tela ativa">
+        <div class="card" style="margin-top:20px;">
+            <h2>📝 Nova Ordem de Serviço</h2>
+            
+            <div class="busca-container">
+                <small style="color: #0284c7; font-weight: bold;">🔍 BUSCAR CLIENTE OU PLACA ONLINE:</small>
+                <input type="text" id="campoBuscaOS" placeholder="Escreva o nome ou a placa..." oninput="filtrarParaOS(this.value)">
+                <div id="sugestoesOS" class="lista-sugestoes" style="display:none;"></div>
+            </div>
+
+            <input type="hidden" id="agendamentoIdOrigem" value="">
+
+            <label>Nome do Cliente:</label>
+            <input id="cliente" placeholder="Nome do Cliente">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                    <label>Marca:</label>
+                    <input id="moto" placeholder="Ex: Honda">
+                </div>
+                <div>
+                    <label>Modelo:</label>
+                    <input id="modelo" placeholder="Ex: Titan 150">
+                </div>
+            </div>
+
+            <label>KM Atual:</label>
+            <input id="km" placeholder="KM Atual">
+            <div id="avisoKmAnteriorOS" class="aviso-km"></div>
+            
+            <label>Mecânico Responsável:</label>
+            <input id="mecanico" placeholder="Mecânico Responsável">
+            
+            <label>Status:</label>
+            <select id="status">
+                <option value="andamento">🛠️ Em Andamento</option>
+                <option value="concluido">✅ Concluído</option>
+            </select>
+
+            <h3 style="margin-top:20px; font-size:16px;">Itens Adicionados na Nota:</h3>
+            <div id="listaServicosAdicionados" style="margin-bottom:15px;"></div>
+
+            <div class="insercao-manual-box">
+                <small style="color: #db2777; font-weight: bold;">➕ INSERIR ITEM (BUSCA INTELIGENTE DE PEÇAS OU SERVIÇOS):</small>
+                <input type="text" id="manual_nome" placeholder="Digite para buscar ou lançar novo..." oninput="buscarItensCadastrados(this.value)" autocomplete="off">
+                <div id="sugestoesItens" class="lista-sugestoes" style="display:none;"></div>
+                
+                <div class="grid-manual">
+                    <input type="number" id="manual_preco" placeholder="Preço (R$)" step="0.01" style="width: 50%;">
+                    <select id="manual_tipo" style="width: 50%;">
+                        <option value="servico">🔧 É um Serviço</option>
+                        <option value="peca">📦 É uma Peça</option>
+                    </select>
+                </div>
+                <button style="background: #db2777; color:white; width:100%; margin-top:10px;" onclick="adicionarItemManual()">Lançar Item na OS</button>
+            </div>
+
+            <div class="lista-base">
+                <small style="color:#666;">Clique para inserir Serviço Base:</small>
+                <div id="rapidoServicosBase" class="lista-itens-grid"></div>
+            </div>
+
+            <div class="lista-base">
+                <small style="color:#666;">Clique para inserir Peça Base:</small>
+                <div id="rapidoPecasBase" class="lista-itens-grid"></div>
+            </div>
+
+            <div class="total" id="totalNota">Total: R$ 0,00</div>
+
+            <button class="salvar" style="width:100%; margin-top:20px;" onclick="salvarOS()">💾 Salvar Ordem de Serviço Online</button>
+        </div>
+    </div>
+
+    <div id="clientes-tela" class="tela">
+        <div class="card" style="margin-top:20px;">
+            <h2>👥 Cadastro de Clientes</h2>
+            <input type="hidden" id="editIndex">
+            <input id="nome" placeholder="Nome Completo">
+            <input id="whatsapp" placeholder="WhatsApp (DDD + Número)">
+            <input id="veiculo" placeholder="Marca/Modelo da Moto">
+            <input id="placa" placeholder="Placa (Ex: ABC1D23)">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <input id="cor" placeholder="Cor da Moto">
+                <input id="ano" placeholder="Ano (Ex: 2018)">
+            </div>
+            
+            <textarea id="obs" placeholder="Observações importantes..."></textarea>
+            
+            <button class="salvar" id="btnSalvarCliente" onclick="salvarCliente()">Salvar Cliente</button>
+        </div>
+
+        <div class="card">
+            <h2>🔍 Clientes Cadastrados</h2>
+            <input type="text" id="buscaInput" placeholder="Buscar por Nome ou Placa..." oninput="filtrarClientes()">
+            <div id="listaClientes"></div>
+        </div>
+    </div>
+
+    <div id="agendamento-tela" class="tela">
+        <div class="card" style="margin-top:20px;">
+            <h2>📅 Agendar Novo Atendimento</h2>
+            <label>Data:</label>
+            <input type="date" id="ag_data">
+            <label>Horário:</label>
+            <input type="time" id="ag_hora">
+            <label>Cliente:</label>
+            <input id="ag_cliente" placeholder="Nome do Cliente">
+            <label>Moto (Marca/Modelo):</label>
+            <input id="ag_moto" placeholder="Ex: Honda CG">
+            <input id="ag_modelo" placeholder="Ex: Titan 160">
+            <label>Serviço/Queixa principal:</label>
+            <input id="ag_servico" placeholder="Queixa do cliente...">
+            <label>Mecânico Recomendado:</label>
+            <input id="ag_responsavel" placeholder="Mecânico designado">
+            
+            <button class="salvar" style="width: 100%; margin-top:10px;" onclick="salvarAgendamento()">Confirmar Agendamento</button>
+        </div>
+    </div>
+
+    <div id="fila-agendamento-tela" class="tela">
+        <div class="card" style="margin-top:20px;">
+            <h2>⏳ Fila de Agendamentos Pendentes</h2>
+            <div id="listaAgendamentos">Carregando agendamentos...</div>
+        </div>
+    </div>
+
+    <div id="config-produtos-tela" class="tela">
+        <div class="card" style="margin-top:20px;">
+            <h2>🛠️ Cadastrar Serviços Base (Preço Fixo)</h2>
+            <input id="base_nome" placeholder="Ex: Troca de Óleo">
+            <input type="number" id="base_preco" placeholder="Preço (R$)">
+            <button class="salvar" onclick="cadastrarServicoBase()">Cadastrar Serviço</button>
+            <div id="listaConfigServicos" style="margin-top:15px;"></div>
+        </div>
+
+        <div class="card">
+            <h2>📦 Cadastrar Peças Base (Preço Fixo)</h2>
+            <input id="base_peca_nome" placeholder="Ex: Filtro de Ar">
+            <input type="number" id="base_peca_preco" placeholder="Preço (R$)">
+            <button class="salvar" style="background:#9b59b6;" onclick="cadastrarPecaBase()">Cadastrar Peça</button>
+            <div id="listaConfigPecas" style="margin-top:15px;"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ================= CONFIGURAÇÃO SUPABASE =================
+const SUPABASE_URL = "https://SEU_PROJETO.supabase.co"; // <-- ADICIONE O URL DA SUA NOVA DB
+const SUPABASE_ANON_KEY = "SUA_CHAVE_ANON_KEY_AQUI";    // <-- ADICIONE A ANON KEY DA SUA NOVA DB
+
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Arrays Locais para Cache e Seleção Rápida
+let servicosTemp = []; 
+let cacheClientes = [];
+let cacheOS = [];
+let cacheServicosBase = [];
+let cachePecasBase = [];
+
+// ================= INICIALIZAÇÃO DO SISTEMA =================
+window.onload = async function() {
+    await carregarDadosIniciais();
+    irParaTela('cadastro-os-tela');
+};
+
+async function carregarDadosIniciais() {
+    await carregarClientes();
+    await carregarServicosBase();
+    await carregarPecasBase();
+    await carregarOS();
+}
+
+// Alternador de telas (SPA)
+function irParaTela(idTela) {
+    document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+    document.querySelectorAll('.btn-menu').forEach(b => b.classList.remove('ativo'));
+    
+    document.getElementById(idTela).classList.add('ativa');
+    
+    // Define o botão correspondente como ativo
+    const btnMap = {
+        'cadastro-os-tela': 0,
+        'clientes-tela': 1,
+        'agendamento-tela': 2,
+        'fila-agendamento-tela': 3,
+        'config-produtos-tela': 4
+    };
+    document.querySelectorAll('.btn-menu')[btnMap[idTela]].classList.add('ativo');
+
+    if(idTela === 'cadastro-os-tela') {
+        renderizarRapidoItensBase();
+    }
+    if(idTela === 'fila-agendamento-tela') {
+        listarAgendamentos();
+    }
+}
+
+// ================= LEITURA DE DADOS (SUPABASE) =================
+async function carregarClientes() {
+    const { data, error } = await supabase.from('clientes').select('*').order('nome', { ascending: true });
+    if (!error) {
+        cacheClientes = data;
+        renderizarClientes(data);
+    }
+}
+
+async function carregarOS() {
+    const { data, error } = await supabase.from('os_oficina').select('*').order('created_at', { ascending: false });
+    if (!error) cacheOS = data;
+}
+
+async function carregarServicosBase() {
+    const { data, error } = await supabase.from('servicos_base').select('*').order('nome', { ascending: true });
+    if (!error) {
+        cacheServicosBase = data;
+        listarConfigServicos();
+    }
+}
+
+async function carregarPecasBase() {
+    const { data, error } = await supabase.from('pecas_base').select('*').order('nome', { ascending: true });
+    if (!error) {
+        cachePecasBase = data;
+        listarConfigPecas();
+    }
+}
+
+// ================= TELA: ORDEM DE SERVIÇO =================
+
+// Autocompletar Cliente/Placa
+function filtrarParaOS(termo) {
+    const container = document.getElementById("sugestoesOS");
+    container.innerHTML = "";
+    if(!termo.trim()) { container.style.display = "none"; return; }
+
+    const correspondencias = cacheClientes.filter(c => 
+        (c.nome && c.nome.toLowerCase().includes(termo.toLowerCase())) || 
+        (c.placa && c.placa.toLowerCase().includes(termo.toLowerCase()))
+    );
+
+    if(correspondencias.length > 0) {
+        container.style.display = "block";
+        correspondencias.slice(0, 5).forEach(item => {
+            const div = document.createElement("div");
+            div.innerHTML = `<strong>👤 ${item.nome}</strong> ${item.placa ? '- Placa: ' + item.placa : ''} (${item.veiculo || 'Moto não informada'})`;
+            div.onclick = function() {
+                document.getElementById("cliente").value = item.nome;
+                document.getElementById("moto").value = item.veiculo ? item.veiculo.split(' ')[0] : "";
+                document.getElementById("modelo").value = item.veiculo || "";
+                
+                // Mostrar última KM registrada se houver
+                const historicoMoto = cacheOS.filter(o => o.placa && o.placa.toLowerCase() === (item.placa || "").toLowerCase());
+                if(historicoMoto.length > 0) {
+                    const ultimaOS = historicoMoto[0];
+                    document.getElementById("avisoKmAnteriorOS").innerText = `Último KM registrado: ${ultimaOS.km || 'Sem KM'}`;
+                } else {
+                    document.getElementById("avisoKmAnteriorOS").innerText = "";
+                }
+
+                container.style.display = "none";
+                document.getElementById("campoBuscaOS").value = "";
+            };
+            container.appendChild(div);
+        });
+    } else {
+        container.style.display = "none";
+    }
+}
+
+// Autocompletar Itens (Histórico e Base)
+function buscarItensCadastrados(termo) {
+    const container = document.getElementById("sugestoesItens");
+    container.innerHTML = "";
+    if (!termo.trim()) { container.style.display = "none"; return; }
+
+    let correspondencias = [];
+    const chavesDuplicadas = new Set();
+
+    // 1. Serviços Base
+    cacheServicosBase.forEach(s => {
+        if(s.nome.toLowerCase().includes(termo.toLowerCase())) {
+            correspondencias.push({ tipo: "servico", nome: s.nome, preco: s.preco, label: `🔧 [Base] ${s.nome}` });
+            chavesDuplicadas.add("servico_" + s.nome.toLowerCase());
+        }
+    });
+
+    // 2. Peças Base
+    cachePecasBase.forEach(p => {
+        if(p.nome.toLowerCase().includes(termo.toLowerCase())) {
+            correspondencias.push({ tipo: "peca", nome: p.nome, preco: p.preco, label: `📦 [Base] ${p.nome}` });
+            chavesDuplicadas.add("peca_" + p.nome.toLowerCase());
+        }
+    });
+
+    // 3. Histórico de Itens de OS passadas
+    cacheOS.forEach(os => {
+        if(os.servicos && Array.isArray(os.servicos)) {
+            os.servicos.forEach(item => {
+                if(item.nome && item.nome.toLowerCase().includes(termo.toLowerCase())) {
+                    const ePeca = item.nome.toUpperCase().includes("(PEÇA)");
+                    const nomeLimpo = item.nome.replace(/^\(PEÇA\)\s+/i, "");
+                    const tipoItem = ePeca ? "peca" : "servico";
+                    const chave = tipoItem + "_" + nomeLimpo.toLowerCase();
+                    
+                    if(!chavesDuplicadas.has(chave)) {
+                        correspondencias.push({
+                            tipo: tipoItem,
+                            nome: nomeLimpo,
+                            preco: item.preco || 0,
+                            label: `${ePeca ? '📦' : '🔧'} [Histórico] ${nomeLimpo}`
+                        });
+                        chavesDuplicadas.add(chave);
+                    }
+                }
+            });
+        }
+    });
+
+    if (correspondencias.length > 0) {
+        container.style.display = "block";
+        correspondencias.slice(0, 6).forEach(item => {
+            const div = document.createElement("div");
+            div.innerHTML = `<strong>${item.label}</strong> - R$ ${parseFloat(item.preco).toFixed(2)}`;
+            div.onclick = function() {
+                document.getElementById("manual_nome").value = item.nome;
+                document.getElementById("manual_preco").value = item.preco;
+                document.getElementById("manual_tipo").value = item.tipo;
+                container.style.display = "none";
+            };
+            container.appendChild(div);
+        });
+    } else {
+        container.style.display = "none";
+    }
+}
+
+function adicionarItemManual() {
+    const nome = document.getElementById("manual_nome").value.trim();
+    const preco = parseFloat(document.getElementById("manual_preco").value);
+    const tipo = document.getElementById("manual_tipo").value;
+
+    if (!nome || isNaN(preco)) {
+        alert("Preencha o nome e o preço corretamente!");
+        return;
+    }
+
+    const nomeFinal = tipo === "peca" ? `(PEÇA) ${nome}` : nome;
+    incluirItemNaNota(nomeFinal, preco);
+
+    document.getElementById("manual_nome").value = "";
+    document.getElementById("manual_preco").value = "";
+    document.getElementById("sugestoesItens").style.display = "none";
+}
+
+function incluirItemNaNota(nome, preco) {
+    servicosTemp.push({ nome, preco });
+    mostrarServicos();
+    calcularTotal();
+}
+
+function removerItemDaNota(index) {
+    servicosTemp.splice(index, 1);
+    mostrarServicos();
+    calcularTotal();
+}
+
+function mostrarServicos() {
+    const div = document.getElementById("listaServicosAdicionados");
+    div.innerHTML = "";
+    servicosTemp.forEach((item, idx) => {
+        div.innerHTML += `
+            <div class="card-servico">
+                <span>${item.nome} - R$ ${parseFloat(item.preco).toFixed(2)}</span>
+                <button class="btn-del" onclick="removerItemDaNota(${idx})">Remover</button>
+            </div>
+        `;
+    });
+}
+
+function calcularTotal() {
+    const total = servicosTemp.reduce((acc, item) => acc + parseFloat(item.preco), 0);
+    document.getElementById("totalNota").innerText = `Total: R$ ${total.toFixed(2)}`;
+}
+
+// Renderização dos cliques rápidos
+function renderizarRapidoItensBase() {
+    const containerServicos = document.getElementById("rapidoServicosBase");
+    containerServicos.innerHTML = cacheServicosBase.length === 0 ? "<small>Nenhum serviço base cadastrado.</small>" : "";
+    cacheServicosBase.forEach(s => {
+        const btn = document.createElement("div");
+        btn.className = "item-base-click";
+        btn.innerHTML = `<span>🛠️ ${s.nome}</span> <span>R$ ${parseFloat(s.preco).toFixed(2)}</span>`;
+        btn.onclick = () => incluirItemNaNota(s.nome, s.preco);
+        containerServicos.appendChild(btn);
+    });
+
+    const containerPecas = document.getElementById("rapidoPecasBase");
+    containerPecas.innerHTML = cachePecasBase.length === 0 ? "<small>Nenhuma peça base cadastrada.</small>" : "";
+    cachePecasBase.forEach(p => {
+        const btn = document.createElement("div");
+        btn.className = "item-base-click";
+        btn.style.borderColor = "#9b59b6";
+        btn.style.background = "#f5f3ff";
+        btn.innerHTML = `<span>📦 ${p.nome}</span> <span>R$ ${parseFloat(p.preco).toFixed(2)}</span>`;
+        btn.onclick = () => incluirItemNaNota(`(PEÇA) ${p.nome}`, p.preco);
+        containerPecas.appendChild(btn);
+    });
+}
+
+// Salvar OS Online no Supabase
+async function salvarOS() {
+    const cliente = document.getElementById("cliente").value.trim();
+    const moto = document.getElementById("moto").value.trim();
+    const modelo = document.getElementById("modelo").value.trim();
+    const km = document.getElementById("km").value.trim();
+    const responsavel = document.getElementById("mecanico").value.trim();
+    const status = document.getElementById("status").value;
+    const total = servicosTemp.reduce((acc, item) => acc + parseFloat(item.preco), 0);
+
+    if(!cliente || !moto) { alert("Nome do cliente e marca da moto são obrigatórios!"); return; }
+
+    const clienteCadastrado = cacheClientes.find(c => c.nome.toLowerCase() === cliente.toLowerCase());
+
+    const novaOS = {
+        cliente,
+        telefone: clienteCadastrado ? clienteCadastrado.whatsapp : "",
+        placa: clienteCadastrado ? clienteCadastrado.placa : "",
+        moto,
+        modelo,
+        cor: clienteCadastrado ? clienteCadastrado.cor : "",
+        ano: clienteCadastrado ? clienteCadastrado.ano : "",
+        km: km || "Não informado",
+        responsavel: responsavel || "Geral",
+        status,
+        valor: total,
+        servicos: servicosTemp
+    };
+
+    const agendamentoId = document.getElementById("agendamentoIdOrigem").value;
+
+    let res;
+    if (agendamentoId) {
+        // Se veio de agendamento, atualiza o agendamento existente para virar OS
+        res = await supabase.from('os_oficina').update(novaOS).eq('id', agendamentoId);
+    } else {
+        // Se é nova OS do zero
+        res = await supabase.from('os_oficina').insert([novaOS]);
+    }
+
+    if (res.error) {
+        alert("Erro ao gravar dados online: " + res.error.message);
+    } else {
+        alert("Ordem de Serviço salva com sucesso no Supabase!");
+        // Reset campos
+        document.getElementById("cliente").value = "";
+        document.getElementById("moto").value = "";
+        document.getElementById("modelo").value = "";
+        document.getElementById("km").value = "";
+        document.getElementById("mecanico").value = "";
+        document.getElementById("agendamentoIdOrigem").value = "";
+        document.getElementById("avisoKmAnteriorOS").innerText = "";
+        servicosTemp = [];
+        mostrarServicos();
+        calcularTotal();
+        await carregarOS(); // Atualizar histórico local
+    }
+}
+
+// ================= TELA: CADASTRO DE CLIENTES =================
+async function salvarCliente() {
+    const nome = document.getElementById("nome").value.trim();
+    const whatsapp = document.getElementById("whatsapp").value.trim();
+    const veiculo = document.getElementById("veiculo").value.trim();
+    const placa = document.getElementById("placa").value.trim();
+    const cor = document.getElementById("cor").value.trim();
+    const ano = document.getElementById("ano").value.trim();
+    const obs = document.getElementById("obs").value.trim();
+    const editId = document.getElementById("editIndex").value;
+
+    if(!nome || !placa) { alert("Nome e Placa são obrigatórios!"); return; }
+
+    const dadosCliente = { nome, whatsapp, veiculo, placa, cor, ano, obs };
+
+    let res;
+    if (editId) {
+        res = await supabase.from('clientes').update(dadosCliente).eq('id', editId);
+    } else {
+        res = await supabase.from('clientes').insert([dadosCliente]);
+    }
+
+    if (res.error) {
+        alert("Erro ao salvar cliente online: " + res.error.message);
+    } else {
+        alert("Cliente cadastrado/atualizado com sucesso!");
+        limparCamposCliente();
+        await carregarClientes();
+    }
+}
+
+function limparCamposCliente() {
+    document.getElementById("nome").value = "";
+    document.getElementById("whatsapp").value = "";
+    document.getElementById("veiculo").value = "";
+    document.getElementById("placa").value = "";
+    document.getElementById("cor").value = "";
+    document.getElementById("ano").value = "";
+    document.getElementById("obs").value = "";
+    document.getElementById("editIndex").value = "";
+    document.getElementById("btnSalvarCliente").innerText = "Salvar Cliente";
+}
+
+function renderizarClientes(dadosList) {
+    const div = document.getElementById("listaClientes");
+    div.innerHTML = "";
+    
+    if (dadosList.length === 0) {
+        div.innerHTML = "<p>Nenhum cliente cadastrado.</p>";
+        return;
+    }
+
+    dadosList.forEach(c => {
+        div.innerHTML += `
+            <div class="cliente">
+                <div class="info">
+                    <strong>👤 Cliente:</strong> ${c.nome}<br>
+                    <strong>📞 WhatsApp:</strong> ${c.whatsapp || "Não informado"}<br>
+                    <strong>🏍️ Moto:</strong> ${c.veiculo || "-"} | <strong>🎨 Cor:</strong> ${c.cor || "-"} | <strong>📅 Ano:</strong> ${c.ano || "-"}<br>
+                    <strong>🔖 Placa:</strong> ${c.placa}<br>
+                    <strong>📝 Obs:</strong> ${c.obs || "-"}
+                </div>
+                <button class="editar" onclick="carregarParaEdicao(${c.id})">✏️ Editar</button>
+                <button class="excluir" onclick="excluirCliente(${c.id})">🗑️ Excluir</button>
+            </div>
+        `;
+    });
+}
+
+function carregarParaEdicao(id) {
+    const cliente = cacheClientes.find(c => c.id === id);
+    if (!cliente) return;
+
+    document.getElementById("nome").value = cliente.nome;
+    document.getElementById("whatsapp").value = cliente.whatsapp || "";
+    document.getElementById("veiculo").value = cliente.veiculo || "";
+    document.getElementById("placa").value = cliente.placa || "";
+    document.getElementById("cor").value = cliente.cor || "";
+    document.getElementById("ano").value = cliente.ano || "";
+    document.getElementById("obs").value = cliente.obs || "";
+    document.getElementById("editIndex").value = cliente.id;
+
+    document.getElementById("btnSalvarCliente").innerText = "Atualizar Cadastro";
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function excluirCliente(id) {
+    if (confirm("Tem certeza de que deseja remover este cliente permanentemente?")) {
+        const { error } = await supabase.from('clientes').delete().eq('id', id);
+        if (error) alert("Erro ao excluir: " + error.message);
+        else await carregarClientes();
+    }
+}
+
+function filtrarClientes() {
+    const busca = document.getElementById("buscaInput").value.toLowerCase();
+    const filtrados = cacheClientes.filter(c => 
+        c.nome.toLowerCase().includes(busca) || 
+        c.placa.toLowerCase().includes(busca)
+    );
+    renderizarClientes(filtrados);
+}
+
+// ================= TELA: AGENDAR ATENDIMENTO =================
+async function salvarAgendamento() {
+    const data = document.getElementById("ag_data").value;
+    const hora = document.getElementById("ag_hora").value;
+    const clienteName = document.getElementById("ag_cliente").value.trim();
+    const motoMarca = document.getElementById("ag_moto").value.trim();
+    const modeloPlaca = document.getElementById("ag_modelo").value.trim();
+    const servicoNome = document.getElementById("ag_servico").value.trim();
+    const mestre = document.getElementById("ag_responsavel").value.trim();
+
+    if(!data || !hora || !clienteName) {
+        alert("Preencha a Data, Hora e Nome do Cliente para continuar!");
+        return;
+    }
+
+    const novoAgendamento = {
+        cliente: clienteName,
+        moto: motoMarca,
+        modelo: modeloPlaca,
+        responsavel: mestre || "Geral",
+        status: "agendado",
+        data_agendada: data,
+        hora_agendada: hora,
+        servicos: servicoNome ? [{ nome: servicoNome, preco: 0 }] : []
+    };
+
+    const { error } = await supabase.from('os_oficina').insert([novoAgendamento]);
+
+    if (error) {
+        alert("Erro ao salvar agendamento online: " + error.message);
+    } else {
+        alert("Agendamento salvo na nuvem!");
+        document.getElementById("ag_data").value = "";
+        document.getElementById("ag_hora").value = "";
+        document.getElementById("ag_cliente").value = "";
+        document.getElementById("ag_moto").value = "";
+        document.getElementById("ag_modelo").value = "";
+        document.getElementById("ag_servico").value = "";
+        document.getElementById("ag_responsavel").value = "";
+        await carregarOS();
+    }
+}
+
+// ================= TELA: FILA DE AGENDAMENTOS =================
+async function listarAgendamentos() {
+    const div = document.getElementById("listaAgendamentos");
+    div.innerHTML = "Atualizando agendamentos online...";
+
+    const { data, error } = await supabase.from('os_oficina').select('*').eq('status', 'agendado').order('data_agendada', { ascending: true });
+    
+    if (error) {
+        div.innerHTML = "<p>Erro ao ler a fila do Supabase.</p>";
+        return;
+    }
+
+    if (data.length === 0) {
+        div.innerHTML = "<p>Nenhum agendamento pendente na fila online.</p>";
+        return;
+    }
+
+    div.innerHTML = "";
+    data.forEach(a => {
+        const dataFormatada = a.data_agendada.split('-').reverse().join('/');
+        div.innerHTML += `
+            <div style="background:#fff; border:1px solid #ccc; padding:15px; margin-top:10px; border-left:5px solid #0284c7; border-radius:6px;">
+                <b>📅 Data:</b> ${dataFormatada} às ${a.hora_agendada.slice(0,5)}<br>
+                <b>👥 Cliente:</b> ${a.cliente}<br>
+                <b>🏍️ Veículo:</b> ${a.moto} ${a.modelo}<br>
+                <b>🔧 Previsão:</b> ${a.servicos && a.servicos[0] ? a.servicos[0].nome : "Não informado"}<br>
+                <b>👤 Mecânico:</b> ${a.responsavel}<br>
+                <div style="margin-top:10px; display:flex; gap: 8px;">
+                    <button style="background:green; color:white; padding:6px 12px; font-size:12px;" onclick="faturarAgendamento(${a.id})">🔧 Iniciar Serviço / Criar OS</button>
+                    <button style="background:#dc2626; color:white; padding:6px 12px; font-size:12px;" onclick="excluirOSDoBanco(${a.id})">🗑️ Cancelar</button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+async function faturarAgendamento(id) {
+    const { data, error } = await supabase.from('os_oficina').select('*').eq('id', id).single();
+    if (error || !data) return;
+
+    document.getElementById("cliente").value = data.cliente;
+    document.getElementById("moto").value = data.moto || "";
+    document.getElementById("modelo").value = data.modelo || "";
+    document.getElementById("mecanico").value = data.responsavel || "";
+    document.getElementById("agendamentoIdOrigem").value = data.id;
+
+    if (data.servicos && data.servicos[0]) {
+        servicosTemp = [{ nome: data.servicos[0].nome, preco: 0 }];
+    } else {
+        servicosTemp = [];
+    }
+
+    mostrarServicos();
+    calcularTotal();
+    irParaTela('cadastro-os-tela');
+    alert("Agendamento importado! Lance as peças e o valor do serviço e salve a OS.");
+}
+
+async function excluirOSDoBanco(id) {
+    if (confirm("Deseja realmente excluir este registro da fila online?")) {
+        await supabase.from('os_oficina').delete().eq('id', id);
+        await carregarOS();
+        await listarAgendamentos();
+    }
+}
+
+// ================= CONFIGURAÇÕES BASE (SERVIÇOS / PEÇAS) =================
+async function cadastrarServicoBase() {
+    const nome = document.getElementById("base_nome").value.trim();
+    const preco = parseFloat(document.getElementById("base_preco").value);
+
+    if(!nome || isNaN(preco)) { alert("Preencha o nome e preço corretos!"); return; }
+
+    const { error } = await supabase.from('servicos_base').insert([{ nome, preco }]);
+    if (error) alert("Erro ao salvar serviço base: " + error.message);
+    else {
+        document.getElementById("base_nome").value = "";
+        document.getElementById("base_preco").value = "";
+        await carregarServicosBase();
+    }
+}
+
+function listarConfigServicos() {
+    const div = document.getElementById("listaConfigServicos");
+    div.innerHTML = "<h4>Serviços Cadastrados:</h4>";
+    cacheServicosBase.forEach(s => {
+        div.innerHTML += `
+            <div class="card-servico">
+                <span>🔧 ${s.nome} - R$ ${parseFloat(s.preco).toFixed(2)}</span>
+                <button class="btn-del" onclick="excluirServicoBase(${s.id})">Deletar</button>
+            </div>
+        `;
+    });
+}
+
+async function excluirServicoBase(id) {
+    await supabase.from('servicos_base').delete().eq('id', id);
+    await carregarServicosBase();
+}
+
+async function cadastrarPecaBase() {
+    const nome = document.getElementById("base_peca_nome").value.trim();
+    const preco = parseFloat(document.getElementById("base_peca_preco").value);
+
+    if(!nome || isNaN(preco)) { alert("Preencha o nome e preço corretos!"); return; }
+
+    const { error } = await supabase.from('pecas_base').insert([{ nome, preco }]);
+    if (error) alert("Erro ao salvar peça base: " + error.message);
+    else {
+        document.getElementById("base_peca_nome").value = "";
+        document.getElementById("base_peca_preco").value = "";
+        await carregarPecasBase();
+    }
+}
+
+function listarConfigPecas() {
+    const div = document.getElementById("listaConfigPecas");
+    div.innerHTML = "<h4>Peças Cadastradas:</h4>";
+    cachePecasBase.forEach(p => {
+        div.innerHTML += `
+            <div class="card-servico" style="border-left-color: #9b59b6;">
+                <span>📦 (PEÇA) ${p.nome} - R$ ${parseFloat(p.preco).toFixed(2)}</span>
+                <button class="btn-del" onclick="excluirPecaBase(${p.id})">Deletar</button>
+            </div>
+        `;
+    });
+}
+
+async function excluirPecaBase(id) {
+    await supabase.from('pecas_base').delete().eq('id', id);
+    await carregarPecasBase();
+}
+
+// Fecha menus de sugestões ao clicar na tela
+document.addEventListener("click", function(e) {
+    if(e.target.id !== "campoBuscaOS") {
+        const sug = document.getElementById("sugestoesOS");
+        if(sug) sug.style.display = "none";
+    }
+    if(e.target.id !== "manual_nome") {
+        const sugItens = document.getElementById("sugestoesItens");
+        if(sugItens) sugItens.style.display = "none";
+    }
+});
+</script>
+
+</body>
+</html>
